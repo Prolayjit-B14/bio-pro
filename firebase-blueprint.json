@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "ProfileMode": {
+      "title": "ProfileMode",
+      "description": "An independent configurable personality mode under Prolayjit Biswas's unified creator platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "shortLabel": { "type": "string", "maxLength": 32 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "layoutType": {
+          "type": "string",
+          "enum": ["profile", "media", "technical", "lifestyle", "hobbies", "social", "editorial", "gallery", "cinematic", "academic"]
+        },
+        "order": { "type": "number" },
+        "isEnabled": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "ctaPrimaryLabel": { "type": "string", "maxLength": 60 },
+        "ctaPrimaryUrl": { "type": "string", "maxLength": 500 },
+        "ctaSecondaryLabel": { "type": "string", "maxLength": 60 },
+        "ctaSecondaryUrl": { "type": "string", "maxLength": 500 },
+        "theme": { "type": "object" },
+        "visibleSections": { "type": "array" },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 300 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "shortLabel",
+        "tagline",
+        "description",
+        "icon",
+        "layoutType",
+        "order",
+        "isEnabled",
+        "isPublished",
+        "isFeatured",
+        "avatarUrl",
+        "coverImageUrl",
+        "ctaPrimaryLabel",
+        "ctaPrimaryUrl",
+        "ctaSecondaryLabel",
+        "ctaSecondaryUrl",
+        "theme",
+        "visibleSections",
+        "seoTitle",
+        "seoDescription",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentBlock": {
+      "title": "ContentBlock",
+      "description": "A modular, independent or cross-mode shared content block (project, photograph, video, timeline milestone, story, link, skill, or resource).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockType": {
+          "type": "string",
+          "enum": ["skill", "project", "experiment", "tech", "photo", "video", "timeline", "story", "hobby", "link", "achievement", "gear", "certification", "resource", "highlight"]
+        },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["published", "draft", "scheduled"] },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "isFeatured": { "type": "boolean" },
+        "isShared": { "type": "boolean" },
+        "modeIds": { "type": "array" },
+        "order": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "demoUrl": { "type": "string", "maxLength": 500 },
+        "docUrl": { "type": "string", "maxLength": 500 },
+        "tags": { "type": "array" },
+        "meta": { "type": "object" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "blockType",
+        "title",
+        "subtitle",
+        "summary",
+        "category",
+        "status",
+        "scheduledAt",
+        "isFeatured",
+        "isShared",
+        "modeIds",
+        "order",
+        "imageUrl",
+        "externalUrl",
+        "demoUrl",
+        "docUrl",
+        "tags",
+        "meta",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Unified personal brand identity settings for Prolayjit Biswas (@pro_lay04).",
+      "type": "object",
+      "properties": {
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "handle": { "type": "string", "maxLength": 40 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "location": { "type": "string", "maxLength": 100 },
+        "publicContactEmail": { "type": "string", "maxLength": 120 },
+        "featuredModeSlug": { "type": "string", "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "resumeUrl": { "type": "string", "maxLength": 500 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerName",
+        "handle",
+        "headline",
+        "bio",
+        "location",
+        "publicContactEmail",
+        "featuredModeSlug",
+        "avatarUrl",
+        "resumeUrl",
+        "ownerUid",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Visitor page-view or content-click event tracked per personality mode.",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["mode_view", "content_click"] },
+        "modeSlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "targetId": { "type": "string", "maxLength": 80 },
+        "targetTitle": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "modeSlug", "targetId", "targetTitle", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator access document (PII isolated to admin/owner only).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profileModes/{modeId}": {
+      "schema": { "$ref": "#/entities/ProfileMode" },
+      "description": "Configurable personality profile modes rendered as dynamic routes on the public creator platform."
+    },
+    "/contentBlocks/{blockId}": {
+      "schema": { "$ref": "#/entities/ContentBlock" },
+      "description": "Independent and cross-mode shared content blocks (projects, photos, videos, timeline items, links, gear, skills, stories)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global identity metadata and branding configuration (single doc: global)."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only visitor analytics events per personality mode and clicked content block."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin allowlist documents strictly isolated from public reads."
+    }
+  }
+}

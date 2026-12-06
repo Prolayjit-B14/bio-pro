@@ -1,0 +1,322 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'prolayjitbiswas14112004@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidThemeMap(t) {
+      return t is map &&
+        t.keys().hasAll([
+          'bgColor', 'surfaceColor', 'textColor', 'mutedTextColor',
+          'accentColor', 'borderColor', 'darkModeDefault', 'displayFont',
+          'bodyFont', 'buttonStyle', 'cardStyle', 'contentWidth'
+        ]) &&
+        t.keys().hasOnly([
+          'bgColor', 'surfaceColor', 'textColor', 'mutedTextColor',
+          'accentColor', 'borderColor', 'darkModeDefault', 'displayFont',
+          'bodyFont', 'buttonStyle', 'cardStyle', 'contentWidth'
+        ]) &&
+        t.bgColor is string && t.bgColor.size() <= 32 &&
+        t.surfaceColor is string && t.surfaceColor.size() <= 32 &&
+        t.textColor is string && t.textColor.size() <= 32 &&
+        t.mutedTextColor is string && t.mutedTextColor.size() <= 32 &&
+        t.accentColor is string && t.accentColor.size() <= 32 &&
+        t.borderColor is string && t.borderColor.size() <= 32 &&
+        t.darkModeDefault is bool &&
+        t.displayFont is string && t.displayFont.size() <= 40 &&
+        t.bodyFont is string && t.bodyFont.size() <= 40 &&
+        t.buttonStyle is string && t.buttonStyle in ['solid', 'outline', 'minimal'] &&
+        t.cardStyle is string && t.cardStyle in ['bordered', 'elevated', 'flat'] &&
+        t.contentWidth is string && t.contentWidth in ['narrow', 'standard', 'wide'];
+    }
+
+    function isValidProfileMode(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'shortLabel', 'tagline', 'description', 'icon',
+          'layoutType', 'order', 'isEnabled', 'isPublished', 'isFeatured',
+          'avatarUrl', 'coverImageUrl', 'ctaPrimaryLabel', 'ctaPrimaryUrl',
+          'ctaSecondaryLabel', 'ctaSecondaryUrl', 'theme', 'visibleSections',
+          'seoTitle', 'seoDescription', 'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'name', 'shortLabel', 'tagline', 'description', 'icon',
+          'layoutType', 'order', 'isEnabled', 'isPublished', 'isFeatured',
+          'avatarUrl', 'coverImageUrl', 'ctaPrimaryLabel', 'ctaPrimaryUrl',
+          'ctaSecondaryLabel', 'ctaSecondaryUrl', 'theme', 'visibleSections',
+          'seoTitle', 'seoDescription', 'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.shortLabel is string && data.shortLabel.size() >= 1 && data.shortLabel.size() <= 32 &&
+        data.tagline is string && data.tagline.size() <= 180 &&
+        data.description is string && data.description.size() <= 1200 &&
+        data.icon is string && data.icon.size() <= 40 &&
+        data.layoutType is string && data.layoutType in ['profile', 'media', 'technical', 'lifestyle', 'hobbies', 'social', 'editorial', 'gallery', 'cinematic', 'academic'] &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.isEnabled is bool &&
+        data.isPublished is bool &&
+        data.isFeatured is bool &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
+        data.coverImageUrl is string && data.coverImageUrl.size() <= 500 &&
+        data.ctaPrimaryLabel is string && data.ctaPrimaryLabel.size() <= 60 &&
+        data.ctaPrimaryUrl is string && data.ctaPrimaryUrl.size() <= 500 &&
+        data.ctaSecondaryLabel is string && data.ctaSecondaryLabel.size() <= 60 &&
+        data.ctaSecondaryUrl is string && data.ctaSecondaryUrl.size() <= 500 &&
+        isValidThemeMap(data.theme) &&
+        isValidStringList(data.visibleSections, 15) &&
+        data.seoTitle is string && data.seoTitle.size() <= 120 &&
+        data.seoDescription is string && data.seoDescription.size() <= 300 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContentBlock(data) {
+      return data.keys().hasAll([
+          'id', 'blockType', 'title', 'subtitle', 'summary', 'category',
+          'status', 'scheduledAt', 'isFeatured', 'isShared', 'modeIds', 'order',
+          'imageUrl', 'externalUrl', 'demoUrl', 'docUrl', 'tags', 'meta',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'blockType', 'title', 'subtitle', 'summary', 'category',
+          'status', 'scheduledAt', 'isFeatured', 'isShared', 'modeIds', 'order',
+          'imageUrl', 'externalUrl', 'demoUrl', 'docUrl', 'tags', 'meta',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.blockType is string && data.blockType in ['skill', 'project', 'experiment', 'tech', 'photo', 'video', 'timeline', 'story', 'hobby', 'link', 'achievement', 'gear', 'certification', 'resource', 'highlight'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.subtitle is string && data.subtitle.size() <= 200 &&
+        data.summary is string && data.summary.size() <= 2000 &&
+        data.category is string && data.category.size() <= 80 &&
+        data.status is string && data.status in ['published', 'draft', 'scheduled'] &&
+        data.scheduledAt is string && data.scheduledAt.size() <= 40 &&
+        data.isFeatured is bool &&
+        data.isShared is bool &&
+        isValidStringList(data.modeIds, 20) &&
+        data.order is number && data.order >= 0 && data.order <= 5000 &&
+        data.imageUrl is string && data.imageUrl.size() <= 500 &&
+        data.externalUrl is string && data.externalUrl.size() <= 500 &&
+        data.demoUrl is string && data.demoUrl.size() <= 500 &&
+        data.docUrl is string && data.docUrl.size() <= 500 &&
+        isValidStringList(data.tags, 15) &&
+        data.meta is map && data.meta.size() <= 25 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'ownerName', 'handle', 'headline', 'bio', 'location',
+          'publicContactEmail', 'featuredModeSlug', 'avatarUrl',
+          'resumeUrl', 'ownerUid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerName', 'handle', 'headline', 'bio', 'location',
+          'publicContactEmail', 'featuredModeSlug', 'avatarUrl',
+          'resumeUrl', 'ownerUid', 'updatedAt'
+        ]) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+        data.headline is string && data.headline.size() <= 180 &&
+        data.bio is string && data.bio.size() <= 1000 &&
+        data.location is string && data.location.size() <= 100 &&
+        data.publicContactEmail is string && data.publicContactEmail.size() <= 120 &&
+        isValidSlug(data.featuredModeSlug) &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
+        data.resumeUrl is string && data.resumeUrl.size() <= 500 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['eventType', 'modeSlug', 'targetId', 'targetTitle', 'createdAt']) &&
+        data.keys().hasOnly(['eventType', 'modeSlug', 'targetId', 'targetTitle', 'createdAt']) &&
+        data.eventType is string && data.eventType in ['mode_view', 'content_click'] &&
+        isValidSlug(data.modeSlug) &&
+        data.targetId is string && data.targetId.size() <= 80 &&
+        data.targetTitle is string && data.targetTitle.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() <= 100 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    match /profileModes/{modeId} {
+      allow get: if isValidId(modeId) && (
+        (existing().isPublished == true && existing().isEnabled == true) ||
+        isAdmin()
+      );
+      allow list: if (existing().isPublished == true && existing().isEnabled == true) ||
+        (isVerified() && existing().ownerUid == request.auth.uid) ||
+        isBootstrappedAdmin();
+      allow create: if isVerified() &&
+        isValidId(modeId) &&
+        isValidProfileMode(incoming()) &&
+        incoming().id == modeId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        isValidId(modeId) &&
+        isValidProfileMode(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'shortLabel', 'tagline', 'description', 'icon',
+          'layoutType', 'order', 'isEnabled', 'isPublished', 'isFeatured',
+          'avatarUrl', 'coverImageUrl', 'ctaPrimaryLabel', 'ctaPrimaryUrl',
+          'ctaSecondaryLabel', 'ctaSecondaryUrl', 'theme', 'visibleSections',
+          'seoTitle', 'seoDescription', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(modeId) && isAdmin();
+    }
+
+    match /contentBlocks/{blockId} {
+      allow get: if isValidId(blockId) && (
+        existing().status == 'published' ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'published' ||
+        (isVerified() && existing().ownerUid == request.auth.uid) ||
+        isBootstrappedAdmin();
+      allow create: if isVerified() &&
+        isValidId(blockId) &&
+        isValidContentBlock(incoming()) &&
+        incoming().id == blockId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        isValidId(blockId) &&
+        isValidContentBlock(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'blockType', 'title', 'subtitle', 'summary', 'category',
+          'status', 'scheduledAt', 'isFeatured', 'isShared', 'modeIds', 'order',
+          'imageUrl', 'externalUrl', 'demoUrl', 'docUrl', 'tags', 'meta',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(blockId) && isAdmin();
+    }
+
+    match /siteSettings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if isBootstrappedAdmin() || (isVerified() && existing().ownerUid == request.auth.uid);
+      allow create: if isVerified() &&
+        settingId == 'global' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() &&
+        settingId == 'global' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerName', 'handle', 'headline', 'bio', 'location',
+          'publicContactEmail', 'featuredModeSlug', 'avatarUrl',
+          'resumeUrl', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /analyticsEvents/{eventId} {
+      allow get: if isVerified() && isValidId(eventId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(eventId) &&
+        isValidAnalyticsEvent(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(eventId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerified() && isValidId(adminUid) && (
+        request.auth.uid == adminUid || isAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerified() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(adminUid) && isAdmin();
+    }
+  }
+}
